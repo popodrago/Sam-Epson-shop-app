@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE58F"/>
+      <stop offset="30%" stop-color="#D4AF37"/>
+      <stop offset="60%" stop-color="#FFF8D6"/>
+      <stop offset="85%" stop-color="#AA7C11"/>
+      <stop offset="100%" stop-color="#E6C200"/>
+    </linearGradient>
+    <linearGradient id="goldDark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8C6D14"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#5E4705"/>
+    </linearGradient>
+    <linearGradient id="goldLight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF8D6"/>
+      <stop offset="50%" stop-color="#E5C158"/>
+      <stop offset="100%" stop-color="#B88A14"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Dark Rounded Tile Base -->
+  <rect width="512" height="512" rx="112" fill="#0A0A0E"/>
+  <rect x="8" y="8" width="496" height="496" rx="104" fill="none" stroke="url(#goldGrad)" stroke-width="12" opacity="0.6"/>
+
+  <!-- Paper Feeder Slot (Top) -->
+  <rect x="168" y="40" width="176" height="136" rx="12" fill="url(#goldGrad)"/>
+  <path d="M112 104 h288 v72 H112 z" fill="url(#goldDark)" opacity="0.9"/>
+  <rect x="152" y="64" width="208" height="104" rx="8" fill="url(#goldGrad)"/>
+
+  <!-- Main Body Upper Section -->
+  <rect x="40" y="160" width="432" height="112" rx="48" fill="url(#goldGrad)"/>
+
+  <!-- Control Buttons & Screen -->
+  <rect x="80" y="196" width="32" height="32" rx="8" fill="#0A0A0E"/>
+  <circle cx="152" cy="212" r="16" fill="#0A0A0E"/>
+  <circle cx="208" cy="212" r="16" fill="#0A0A0E"/>
+  <rect x="304" y="196" width="88" height="32" rx="8" fill="#0A0A0E"/>
+
+  <!-- Black Banner Bar Across Center -->
+  <rect x="40" y="256" width="432" height="80" fill="#0A0A0E"/>
+
+  <!-- SAM EPSON Brand Typography -->
+  <text x="256" y="314" text-anchor="middle" fill="url(#goldGrad)" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="46" letter-spacing="4">SAM EPSON</text>
+
+  <!-- Main Body Lower Section -->
+  <path d="M40 336 h432 v24 c0 32 -24 56 -56 56 H96 c-32 0 -56 -24 -56 -56 v-24 z" fill="url(#goldGrad)"/>
+
+  <!-- Printed Paper Output Tray -->
+  <path d="M136 336 h240 l40 128 H96 z" fill="url(#goldLight)"/>
+
+  <!-- Tagline -->
+  <text x="256" y="492" text-anchor="middle" fill="url(#goldGrad)" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="22" letter-spacing="1.6">Engineered to endure</text>
+</svg>

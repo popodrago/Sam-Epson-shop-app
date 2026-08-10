@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SAM EPSON</string>
+    <string name="title_activity_main">SAM EPSON</string>
+    <string name="package_name">com.samepson.app</string>
+    <string name="custom_url_scheme">com.samepson.app</string>
+</resources>
