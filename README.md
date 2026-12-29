@@ -1,5 +1,5 @@
 <img width="1581" height="758" alt="image" src="https://github.com/user-attachments/assets/42431c11-5a7d-42b0-be10-6560fcb39b01" />
-# SAM EPSON Shop (`Sam-Epson-shop`)
+#   SAM EPSON Shop (`Sam-Epson-shop`)
 
 Premier printer electronic components and replacement parts store for Epson, Brother, and HP systems. Built with React, TypeScript, Tailwind CSS, and Firebase.
 
