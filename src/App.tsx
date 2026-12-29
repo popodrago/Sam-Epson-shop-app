@@ -37,6 +37,8 @@ import {
   getDeletedProductIds,
   addDeletedProductId,
   removeDeletedProductId,
+  getCachedProducts,
+  setCachedProducts,
 } from './utils/storage';
 
 function MainAppContent() {
@@ -62,8 +64,8 @@ function MainAppContent() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  // State — start empty until live Firestore data arrives (never flash demo images)
-  const [products, setProducts] = useState<Product[]>([]);
+  // State — load last-synced real products instantly on refresh while Firestore updates live
+  const [products, setProducts] = useState<Product[]>(() => getCachedProducts());
   const [isLoadingProducts, setIsLoadingProducts] = useState<boolean>(true);
   const [requests, setRequests] = useState<CustomerRequest[]>([]);
   const [contactInfo, setContactInfo] = useState<SellerContactInfo>(DEFAULT_SELLER_CONTACT);
@@ -106,6 +108,7 @@ function MainAppContent() {
         const deletedIds = getDeletedProductIds();
         const validItems = realtimeProducts.filter((p) => !deletedIds.has(p.id));
         setProducts(validItems);
+        setCachedProducts(validItems);
         setIsLoadingProducts(false);
       },
       (error) => {
@@ -284,15 +287,14 @@ function MainAppContent() {
     } catch (err) {
       console.error('Failed to save product to Firestore:', err);
     }
-    // Update local state immediately so UI updates in real time even before Firestore push
+    // Update local state & local cache immediately so UI updates in real time even before Firestore push
     setProducts((prev) => {
       const idx = prev.findIndex((p) => p.id === product.id);
-      if (idx >= 0) {
-        const updated = [...prev];
-        updated[idx] = product;
-        return updated;
-      }
-      return [product, ...prev];
+      const next = idx >= 0
+        ? prev.map((item, i) => (i === idx ? product : item))
+        : [product, ...prev];
+      setCachedProducts(next);
+      return next;
     });
   };
 
@@ -300,8 +302,12 @@ function MainAppContent() {
     // 1. Record in storage so it persists across reloads
     addDeletedProductId(productId);
 
-    // 2. Remove from local state immediately for instant feedback
-    setProducts((prev) => prev.filter((p) => p.id !== productId));
+    // 2. Remove from local state & cache immediately for instant feedback
+    setProducts((prev) => {
+      const next = prev.filter((p) => p.id !== productId);
+      setCachedProducts(next);
+      return next;
+    });
 
     // 3. Remove from Firestore
     try {
