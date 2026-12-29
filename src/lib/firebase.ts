@@ -31,8 +31,8 @@ import {
 } from 'firebase/firestore';
 import config from '../../firebase-applet-config.json';
 import { Product, CustomerRequest, SellerContactInfo } from '../types';
-import { INITIAL_PRODUCTS } from '../data/mockCatalog';
 import { DEFAULT_SELLER_CONTACT } from '../data/categories';
+import { sanitizeProductImages } from '../utils/images';
 
 let app: FirebaseApp;
 let auth: Auth;
@@ -85,48 +85,6 @@ export {
 };
 export type { User };
 
-// Initial catalog seeder if Firestore products collection is empty
-export async function seedProductsIfEmpty(): Promise<Product[]> {
-  try {
-    const firestore = getFirebaseDb();
-    const colRef = collection(firestore, 'products');
-
-    // Add a 3.5s timeout promise so offline/connection issues resolve fast to initial catalog
-    const fetchDocs = getDocs(colRef);
-    const timeout = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('Firestore connection timeout')), 3500)
-    );
-
-    const snapshot = await Promise.race([fetchDocs, timeout]);
-
-    if (snapshot.empty) {
-      console.log('Seeding initial products to Firestore...');
-      for (const prod of INITIAL_PRODUCTS) {
-        try {
-          const docRef = doc(colRef, prod.id);
-          await setDoc(docRef, {
-            ...prod,
-            createdAt: prod.createdAt || new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          });
-        } catch (itemErr) {
-          console.warn(`Could not seed product ${prod.id}:`, itemErr);
-        }
-      }
-      return INITIAL_PRODUCTS;
-    } else {
-      const items: Product[] = [];
-      snapshot.forEach((doc) => {
-        items.push({ id: doc.id, ...doc.data() } as Product);
-      });
-      return items;
-    }
-  } catch (err) {
-    console.warn('Using initial product catalog fallback due to connection status:', err);
-    return INITIAL_PRODUCTS; // Fallback to catalog
-  }
-}
-
 // Real-time products listener
 export function subscribeToProducts(
   callback: (products: Product[]) => void,
@@ -139,8 +97,13 @@ export function subscribeToProducts(
       colRef,
       (snapshot) => {
         const prods: Product[] = [];
-        snapshot.forEach((doc) => {
-          prods.push({ id: doc.id, ...doc.data() } as Product);
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data() as Product;
+          prods.push({
+            ...data,
+            id: docSnap.id,
+            images: sanitizeProductImages(data.images),
+          });
         });
         callback(prods);
       },
@@ -162,6 +125,7 @@ export async function saveProductToFirestore(product: Product): Promise<void> {
   const docRef = doc(firestore, 'products', product.id);
   await setDoc(docRef, {
     ...product,
+    images: sanitizeProductImages(product.images),
     updatedAt: new Date().toISOString(),
   }, { merge: true });
 }

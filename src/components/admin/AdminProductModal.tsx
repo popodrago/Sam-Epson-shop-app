@@ -12,8 +12,6 @@ import {
   HardDrive,
   Smartphone,
   Check,
-  Search,
-  Sparkles,
   FolderPlus,
   Star,
   Eye,
@@ -21,7 +19,7 @@ import {
 } from 'lucide-react';
 import { Product } from '../../types';
 import { CATEGORIES, BRANDS } from '../../data/categories';
-import { STOCK_GALLERY_IMAGES, GalleryImage } from '../../data/stockGallery';
+import { sanitizeProductImages } from '../../utils/images';
 
 interface AdminProductModalProps {
   isOpen: boolean;
@@ -109,18 +107,18 @@ export const AdminProductModal: React.FC<AdminProductModalProps> = ({
   const [newSizeInput, setNewSizeInput] = useState('');
   const [newColorInput, setNewColorInput] = useState('');
 
-  // Image Upload & Gallery Modal state
+  // Image Upload state
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<string | null>(null);
-  const [showGalleryModal, setShowGalleryModal] = useState(false);
-  const [galleryCategoryFilter, setGalleryCategoryFilter] = useState<string>('all');
-  const [gallerySearch, setGallerySearch] = useState<string>('');
   const [previewImageModalUrl, setPreviewImageModalUrl] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
 
   useEffect(() => {
     if (productToEdit) {
-      setFormData(productToEdit);
+      setFormData({
+        ...productToEdit,
+        images: sanitizeProductImages(productToEdit.images),
+      });
     } else {
       setFormData({
         id: `sam-${Date.now()}`,
@@ -175,7 +173,7 @@ export const AdminProductModal: React.FC<AdminProductModalProps> = ({
       condition: formData.condition || 'Original',
       isFeatured: !!formData.isFeatured,
       isNewArrival: !!formData.isNewArrival,
-      images: Array.isArray(formData.images) ? formData.images.filter(Boolean) : [],
+      images: sanitizeProductImages(formData.images),
       sizes: formData.availableSizes || [],
       colors: (formData.availableColors || []).map((c: string) => ({ name: c, hex: '#111827' })),
       availableSizes: formData.availableSizes || [],
@@ -267,13 +265,6 @@ export const AdminProductModal: React.FC<AdminProductModalProps> = ({
     }
   };
 
-  const handleAddFromGallery = (url: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      images: [...(prev.images || []), url],
-    }));
-  };
-
   const handleAddSize = () => {
     if (!newSizeInput.trim()) return;
     setFormData((prev) => ({
@@ -305,16 +296,6 @@ export const AdminProductModal: React.FC<AdminProductModalProps> = ({
       availableColors: (prev.availableColors || []).filter((c) => c !== colStr),
     }));
   };
-
-  // Stock gallery filtering
-  const filteredStockImages = STOCK_GALLERY_IMAGES.filter((img) => {
-    if (galleryCategoryFilter !== 'all' && img.category !== galleryCategoryFilter) return false;
-    if (gallerySearch.trim()) {
-      const q = gallerySearch.toLowerCase();
-      return img.title.toLowerCase().includes(q) || img.category.toLowerCase().includes(q);
-    }
-    return true;
-  });
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-950/80 backdrop-blur-sm animate-in fade-in">
@@ -520,7 +501,7 @@ export const AdminProductModal: React.FC<AdminProductModalProps> = ({
                   <span>Product Photo Gallery ({formData.images?.length || 0})</span>
                 </label>
                 <p className="text-[11px] text-gray-500">
-                  Select images from computer/gallery, pick from NoveN stock collection, or paste an image URL.
+                  Upload photos from your computer/phone gallery or paste a direct image URL.
                 </p>
               </div>
 
@@ -529,14 +510,14 @@ export const AdminProductModal: React.FC<AdminProductModalProps> = ({
               </span>
             </div>
 
-            {/* Quick Action Selector Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Quick Action Upload Button */}
+            <div>
               {/* Option 1: Upload from Local Computer / Mobile Photo Gallery */}
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isUploading}
-                className="p-3.5 bg-white hover:bg-orange-50 border-2 border-dashed border-orange-300 hover:border-orange-500 rounded-2xl transition-all text-left flex items-center gap-3 group cursor-pointer shadow-sm"
+                className="w-full p-3.5 bg-white hover:bg-orange-50 border-2 border-dashed border-orange-300 hover:border-orange-500 rounded-2xl transition-all text-left flex items-center gap-3 group cursor-pointer shadow-sm"
               >
                 <div className="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                   <Upload className="w-5 h-5" />
@@ -547,23 +528,6 @@ export const AdminProductModal: React.FC<AdminProductModalProps> = ({
                   </div>
                   <div className="text-[10px] text-gray-500">
                     JPG, PNG, WebP (auto-optimized & compressed)
-                  </div>
-                </div>
-              </button>
-
-              {/* Option 2: Select from Stock Photo Collection */}
-              <button
-                type="button"
-                onClick={() => setShowGalleryModal(true)}
-                className="p-3.5 bg-white hover:bg-gray-50 border border-gray-300 hover:border-gray-900 rounded-2xl transition-all text-left flex items-center gap-3 group cursor-pointer shadow-sm"
-              >
-                <div className="w-10 h-10 rounded-xl bg-gray-900 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                  <Sparkles className="w-5 h-5 text-amber-400" />
-                </div>
-                <div>
-                  <div className="text-xs font-black text-gray-900">Choose from Stock Gallery</div>
-                  <div className="text-[10px] text-gray-500">
-                    Browse curated suits, shoes, shirts & accessories
                   </div>
                 </div>
               </button>
@@ -605,7 +569,7 @@ export const AdminProductModal: React.FC<AdminProductModalProps> = ({
                   type="url"
                   value={imageUrlInput}
                   onChange={(e) => setImageUrlInput(e.target.value)}
-                  placeholder="https://images.unsplash.com/..."
+                  placeholder="https://example.com/product-image.jpg"
                   className="flex-1 px-3.5 py-2 text-xs border border-gray-300 bg-white rounded-xl outline-none focus:border-orange-500 font-medium"
                 />
                 <button
@@ -779,139 +743,6 @@ export const AdminProductModal: React.FC<AdminProductModalProps> = ({
           </div>
         </form>
       </div>
-
-      {/* Stock Gallery Selection Modal Popup */}
-      {showGalleryModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-950/85 backdrop-blur-md animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[85vh] overflow-hidden flex flex-col shadow-2xl border border-gray-100">
-            {/* Modal Header */}
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-900 text-white">
-              <div>
-                <h3 className="text-lg font-black flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-amber-400" />
-                  <span>NoveN Stock Fashion Photo Library</span>
-                </h3>
-                <p className="text-xs text-gray-400">
-                  Select high-resolution apparel photos to instantly attach to your product catalog
-                </p>
-              </div>
-
-              <button
-                onClick={() => setShowGalleryModal(false)}
-                className="p-2 text-gray-400 hover:text-white rounded-full hover:bg-gray-800 transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Gallery Search & Filter Header */}
-            <div className="p-4 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="relative w-full sm:w-72">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-                <input
-                  type="text"
-                  value={gallerySearch}
-                  onChange={(e) => setGallerySearch(e.target.value)}
-                  placeholder="Search gallery photos..."
-                  className="w-full pl-9 pr-3 py-1.5 text-xs border border-gray-300 rounded-xl bg-white outline-none focus:border-orange-500"
-                />
-              </div>
-
-              {/* Category Pills */}
-              <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-                {[
-                  { id: 'all', label: 'All Photos' },
-                  { id: 'suits', label: 'Suits' },
-                  { id: 'shirts', label: 'Shirts' },
-                  { id: 'tshirts', label: 'T-Shirts' },
-                  { id: 'jackets', label: 'Jackets' },
-                  { id: 'shoes', label: 'Shoes' },
-                  { id: 'caps', label: 'Caps' },
-                  { id: 'accessories', label: 'Accessories' },
-                  { id: 'bags', label: 'Bags' },
-                  { id: 'traditional', label: 'Traditional' },
-                ].map((cat) => (
-                  <button
-                    key={cat.id}
-                    onClick={() => setGalleryCategoryFilter(cat.id)}
-                    className={`px-3 py-1 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                      galleryCategoryFilter === cat.id
-                        ? 'bg-orange-500 text-white shadow-sm'
-                        : 'bg-white text-gray-700 hover:bg-gray-200 border border-gray-200'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Gallery Grid */}
-            <div className="p-6 overflow-y-auto flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              {filteredStockImages.length === 0 ? (
-                <div className="col-span-full py-12 text-center text-gray-400 space-y-2">
-                  <ImageIcon className="w-10 h-10 mx-auto stroke-1" />
-                  <p className="text-xs font-semibold">No stock photos found matching search criteria.</p>
-                </div>
-              ) : (
-                filteredStockImages.map((stock) => {
-                  const isAlreadyAdded = (formData.images || []).includes(stock.url);
-                  return (
-                    <div
-                      key={stock.id}
-                      onClick={() => {
-                        handleAddFromGallery(stock.url);
-                      }}
-                      className={`group relative rounded-2xl overflow-hidden border-2 transition-all cursor-pointer aspect-square ${
-                        isAlreadyAdded
-                          ? 'border-orange-500 ring-2 ring-orange-500/30 opacity-80'
-                          : 'border-gray-200 hover:border-orange-500 hover:shadow-xl'
-                      }`}
-                    >
-                      <img src={stock.url} alt={stock.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-
-                      <div className="absolute inset-0 bg-gradient-to-t from-gray-950/80 via-transparent to-transparent p-3 flex flex-col justify-between opacity-90 group-hover:opacity-100 transition-opacity">
-                        <span className="self-end bg-gray-900/80 text-white text-[9px] font-extrabold uppercase px-2 py-0.5 rounded backdrop-blur">
-                          {stock.category}
-                        </span>
-
-                        <div>
-                          <p className="text-white text-xs font-bold line-clamp-1">{stock.title}</p>
-                          <span className="text-[10px] text-orange-400 font-extrabold flex items-center gap-1 pt-0.5">
-                            {isAlreadyAdded ? (
-                              <span className="text-emerald-400 flex items-center gap-1">
-                                <Check className="w-3 h-3" /> Added to Product
-                              </span>
-                            ) : (
-                              <span className="flex items-center gap-0.5">
-                                <Plus className="w-3 h-3" /> Click to Insert
-                              </span>
-                            )}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Modal Footer */}
-            <div className="p-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
-              <span className="text-xs font-bold text-gray-600">
-                Total Attached: <strong className="text-orange-600">{formData.images?.length || 0} images</strong>
-              </span>
-
-              <button
-                onClick={() => setShowGalleryModal(false)}
-                className="bg-gray-900 hover:bg-orange-600 text-white font-extrabold text-xs px-5 py-2 rounded-xl transition-colors cursor-pointer"
-              >
-                Done Selecting
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Image Preview Lightbox Modal */}
       {previewImageModalUrl && (

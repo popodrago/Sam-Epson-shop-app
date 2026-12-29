@@ -4,9 +4,12 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
 import './index.css';
 
-// Auto register PWA service worker
+// Auto register PWA service worker and remove legacy demo image cache
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   registerSW({ immediate: true });
+}
+if (typeof window !== 'undefined' && 'caches' in window) {
+  caches.delete('unsplash-images').catch(() => {});
 }
 
 // Gracefully prevent unhandled promise rejections from crashing runtime

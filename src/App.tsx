@@ -479,6 +479,7 @@ function MainAppContent() {
           <main>
             {/* Hero Section */}
             <HeroBanner
+              products={products}
               onSelectCategory={handleSelectCategoryFromNav}
               onRequestQuoteClick={() => {
                 if (products.length > 0) setSelectedProductForQuote(products[0]);

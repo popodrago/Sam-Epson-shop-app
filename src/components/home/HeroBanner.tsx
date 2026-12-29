@@ -2,18 +2,25 @@ import React, { useState } from 'react';
 import { ChevronRight, Zap, ShieldCheck, Clock, Send, Printer, Cpu, Scan, Zap as PowerIcon, Cog, Disc, Droplet, Wrench, Search, CheckCircle2 } from 'lucide-react';
 import { CATEGORIES } from '../../data/categories';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { Product } from '../../types';
 
 interface HeroBannerProps {
+  products?: Product[];
   onSelectCategory: (catId: string, subId?: string) => void;
   onRequestQuoteClick: () => void;
 }
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
+  products = [],
   onSelectCategory,
   onRequestQuoteClick,
 }) => {
   const { t } = useLanguage();
   const [activeCategoryIndex, setActiveCategoryIndex] = useState<number | null>(null);
+  const featuredImage =
+    products
+      .flatMap((p) => (Array.isArray(p.images) ? p.images : []))
+      .find((url) => typeof url === 'string' && url.trim().length > 0) || null;
 
   const getCategoryIcon = (id: string) => {
     switch (id) {
@@ -124,17 +131,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </div>
           </div>
 
-          {/* Center Main Editorial Showcase with Bright Printer Shop & Certified Parts Visual */}
-          <div className="lg:col-span-6 relative rounded-xl border border-blue-200/80 dark:border-slate-800 overflow-hidden shadow-md dark:shadow-xl bg-gradient-to-br from-slate-50 via-white to-blue-50/60 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 text-slate-900 dark:text-white flex flex-col justify-between p-6 sm:p-8 min-h-[420px] transition-colors duration-200">
-            {/* Background Printer Shop Workshop Image with Light / Dark Adaptive Legibility Gradient */}
-            <img
-              src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80&w=1200"
-              alt="SAM EPSON Technical Shop Workshop"
-              className="absolute inset-0 w-full h-full object-cover object-right opacity-65 dark:opacity-70 pointer-events-none transition-opacity duration-300"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-white/10 dark:from-slate-950 dark:via-slate-950/85 dark:to-slate-950/20 pointer-events-none"></div>
-            <div className="absolute inset-0 bg-gradient-to-t from-white/90 via-white/40 to-transparent dark:from-slate-950 dark:via-slate-950/50 dark:to-transparent pointer-events-none"></div>
-            <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#2563eb_1px,transparent_1px)] dark:bg-[radial-gradient(#3b82f6_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
+          {/* Center Main Editorial Showcase */}
+          <div className="lg:col-span-6 relative rounded-xl border border-blue-200/80 dark:border-slate-800 overflow-hidden shadow-md dark:shadow-xl bg-gradient-to-br from-slate-50 via-white to-blue-50/70 dark:from-slate-950 dark:via-slate-900 dark:to-blue-950/60 text-slate-900 dark:text-white flex flex-col justify-between p-6 sm:p-8 min-h-[420px] transition-colors duration-200">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-amber-500/5 pointer-events-none"></div>
+            <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#2563eb_1px,transparent_1px)] dark:bg-[radial-gradient(#3b82f6_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
 
             <div className="relative z-10 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -159,12 +159,16 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
               {/* Printer Shop Workshop Showcase Banner with High Visibility Image */}
               <div className="relative rounded-xl overflow-hidden border border-blue-200 dark:border-blue-500/30 bg-white/90 dark:bg-slate-900/95 p-3.5 flex items-center gap-4 shadow-xs dark:shadow-md backdrop-blur-sm">
-                <div className="relative w-20 h-20 rounded-lg overflow-hidden border border-blue-300 dark:border-blue-500/40 shrink-0 bg-slate-100 dark:bg-slate-950">
-                  <img
-                    src="https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&q=80&w=800"
-                    alt="MicroPiezo Printhead Component"
-                    className="w-full h-full object-cover"
-                  />
+                <div className="relative w-20 h-20 rounded-lg overflow-hidden border border-blue-300 dark:border-blue-500/40 shrink-0 bg-slate-100 dark:bg-slate-950 flex items-center justify-center">
+                  {featuredImage ? (
+                    <img
+                      src={featuredImage}
+                      alt="Featured Printer Component"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <Printer className="w-8 h-8 text-blue-500/70" />
+                  )}
                   <div className="absolute bottom-0 inset-x-0 bg-blue-600/90 text-[9px] font-mono text-center font-bold text-white py-0.5">
                     GENUINE
                   </div>
