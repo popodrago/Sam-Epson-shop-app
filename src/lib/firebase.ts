@@ -128,7 +128,10 @@ export async function seedProductsIfEmpty(): Promise<Product[]> {
 }
 
 // Real-time products listener
-export function subscribeToProducts(callback: (products: Product[]) => void) {
+export function subscribeToProducts(
+  callback: (products: Product[]) => void,
+  onError?: (error: unknown) => void
+) {
   try {
     const firestore = getFirebaseDb();
     const colRef = collection(firestore, 'products');
@@ -143,10 +146,12 @@ export function subscribeToProducts(callback: (products: Product[]) => void) {
       },
       (error) => {
         console.warn('Firestore subscription error (products):', error);
+        onError?.(error);
       }
     );
   } catch (err) {
     console.error('Failed to setup products subscription:', err);
+    onError?.(err);
     return () => {};
   }
 }

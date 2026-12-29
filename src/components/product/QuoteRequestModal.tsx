@@ -39,7 +39,7 @@ export const QuoteRequestModal: React.FC<QuoteRequestModalProps> = ({
     onSubmitRequest({
       productId: product.id,
       productName: product.name,
-      productImage: product.images[0],
+      productImage: product.images?.[0] || '',
       customerName: fullName.trim(),
       customerPhone: phone.trim(),
       customerEmail: email.trim(),
@@ -136,11 +136,17 @@ export const QuoteRequestModal: React.FC<QuoteRequestModalProps> = ({
 
             {/* Product Summary Pill */}
             <div className="flex items-center gap-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 rounded-lg font-mono">
-              <img
-                src={product.images[0]}
-                alt={product.name}
-                className="w-12 h-12 object-cover rounded border border-slate-800 shrink-0"
-              />
+              {product.images?.[0] ? (
+                <img
+                  src={product.images[0]}
+                  alt={product.name}
+                  className="w-12 h-12 object-cover rounded border border-slate-800 shrink-0"
+                />
+              ) : (
+                <div className="w-12 h-12 rounded border border-slate-700 bg-slate-900 text-slate-500 text-[9px] font-mono flex items-center justify-center shrink-0">
+                  N/A
+                </div>
+              )}
               <div className="flex-1 min-w-0">
                 <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">{product.name}</h4>
                 <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">

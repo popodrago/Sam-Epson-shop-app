@@ -444,11 +444,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <tr key={p.id} className="hover:bg-orange-50/40 transition-colors">
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-3">
-                            <img
-                              src={p.images[0]}
-                              alt=""
-                              className="w-10 h-10 object-cover rounded-lg border border-gray-200 shrink-0"
-                            />
+                            {p.images?.[0] ? (
+                              <img
+                                src={p.images[0]}
+                                alt=""
+                                className="w-10 h-10 object-cover rounded-lg border border-gray-200 shrink-0"
+                              />
+                            ) : (
+                              <div className="w-10 h-10 rounded-lg border border-gray-200 bg-gray-100 flex items-center justify-center shrink-0 text-[9px] font-bold text-gray-400">
+                                N/A
+                              </div>
+                            )}
                             <div>
                               <div className="font-extrabold text-gray-900">{p.name}</div>
                               <div className="text-[10px] text-orange-600 font-bold">{p.brand}</div>

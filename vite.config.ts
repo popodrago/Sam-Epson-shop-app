@@ -86,23 +86,13 @@ export default defineConfig(({ mode }) => {
           clientsClaim: true,
           runtimeCaching: [
             {
-              urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp)$/,
+              urlPattern: ({ sameOrigin, url }) =>
+                sameOrigin && /\.(?:png|jpg|jpeg|svg|gif|webp)$/i.test(url.pathname),
               handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'static-image-assets',
                 expiration: {
                   maxEntries: 60,
-                  maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/images\.unsplash\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'unsplash-images',
-                expiration: {
-                  maxEntries: 50,
                   maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
                 },
               },

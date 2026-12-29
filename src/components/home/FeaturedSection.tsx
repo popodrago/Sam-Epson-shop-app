@@ -6,6 +6,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 
 interface FeaturedSectionProps {
   products: Product[];
+  isLoading?: boolean;
   isFavorite: (id: string) => boolean;
   onToggleFavorite: (id: string) => void;
   onSelectProduct: (p: Product) => void;
@@ -15,6 +16,7 @@ interface FeaturedSectionProps {
 
 export const FeaturedSection: React.FC<FeaturedSectionProps> = ({
   products,
+  isLoading = false,
   isFavorite,
   onToggleFavorite,
   onSelectProduct,
@@ -89,16 +91,33 @@ export const FeaturedSection: React.FC<FeaturedSectionProps> = ({
 
         {/* Product Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {(filteredProducts.length > 0 ? filteredProducts : products).slice(0, 8).map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              isFavorite={isFavorite(product.id)}
-              onToggleFavorite={onToggleFavorite}
-              onSelectProduct={onSelectProduct}
-              onRequestQuote={onRequestQuote}
-            />
-          ))}
+          {isLoading && products.length === 0 ? (
+            Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pulse"
+              >
+                <div className="aspect-square bg-slate-200 dark:bg-slate-800" />
+                <div className="p-4 space-y-3">
+                  <div className="h-3 w-16 bg-slate-200 dark:bg-slate-800 rounded" />
+                  <div className="h-4 w-3/4 bg-slate-200 dark:bg-slate-800 rounded" />
+                  <div className="h-5 w-1/2 bg-slate-200 dark:bg-slate-800 rounded" />
+                  <div className="h-9 w-full bg-slate-200 dark:bg-slate-800 rounded-lg" />
+                </div>
+              </div>
+            ))
+          ) : (
+            (filteredProducts.length > 0 ? filteredProducts : products).slice(0, 8).map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                isFavorite={isFavorite(product.id)}
+                onToggleFavorite={onToggleFavorite}
+                onSelectProduct={onSelectProduct}
+                onRequestQuote={onRequestQuote}
+              />
+            ))
+          )}
         </div>
 
         {/* View All CTA Button */}

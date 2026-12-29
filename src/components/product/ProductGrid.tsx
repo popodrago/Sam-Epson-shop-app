@@ -7,6 +7,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 
 interface ProductGridProps {
   products: Product[];
+  isLoading?: boolean;
   filterState: FilterState;
   onFilterChange: (updater: (prev: FilterState) => FilterState) => void;
   onResetFilters: () => void;
@@ -19,6 +20,7 @@ interface ProductGridProps {
 
 export const ProductGrid: React.FC<ProductGridProps> = ({
   products,
+  isLoading = false,
   filterState,
   onFilterChange,
   onResetFilters,
@@ -271,7 +273,24 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
           )}
 
           {/* Product Cards Grid */}
-          {products.length === 0 ? (
+          {isLoading && products.length === 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pulse"
+                >
+                  <div className="aspect-square bg-slate-200 dark:bg-slate-800" />
+                  <div className="p-4 space-y-3">
+                    <div className="h-3 w-16 bg-slate-200 dark:bg-slate-800 rounded" />
+                    <div className="h-4 w-3/4 bg-slate-200 dark:bg-slate-800 rounded" />
+                    <div className="h-5 w-1/2 bg-slate-200 dark:bg-slate-800 rounded" />
+                    <div className="h-9 w-full bg-slate-200 dark:bg-slate-800 rounded-lg" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : products.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 p-12 rounded-xl border border-slate-200 dark:border-slate-800 text-center space-y-4">
               <div className="w-14 h-14 rounded-full bg-blue-50 dark:bg-slate-800 text-blue-600 dark:text-blue-400 mx-auto flex items-center justify-center font-bold text-xl">
                 <Cpu className="w-7 h-7" />

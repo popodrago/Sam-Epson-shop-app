@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, Printer, Cpu, Scan, Zap, Cog, Disc, Cable, Monitor, Droplet, Wrench, Box } from 'lucide-react';
 import { CATEGORIES } from '../../data/categories';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -6,67 +6,53 @@ import { Product } from '../../types';
 
 interface CategoryGridProps {
   products?: Product[];
+  isLoading?: boolean;
   onSelectCategory: (catId: string) => void;
 }
 
-export const CategoryGrid: React.FC<CategoryGridProps> = ({ products = [], onSelectCategory }) => {
+export const CategoryGrid: React.FC<CategoryGridProps> = ({
+  products = [],
+  isLoading = false,
+  onSelectCategory,
+}) => {
   const { t } = useLanguage();
+  const [failedUrls, setFailedUrls] = useState<Set<string>>(() => new Set());
 
-  const getFallbackCategoryImage = (id: string) => {
-    switch (id) {
-      case 'printheads':
-        return 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&q=80&w=800';
-      case 'mainboards':
-        return 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800';
-      case 'sensors':
-        return 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80&w=800';
-      case 'power-supplies':
-        return 'https://images.unsplash.com/photo-1555680202-c86f0e12f086?auto=format&fit=crop&q=80&w=800';
-      case 'control-boards':
-        return 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=800';
-      case 'motors':
-        return 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80&w=800';
-      case 'rollers':
-        return 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800';
-      case 'cables':
-        return 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=800';
-      case 'display-panels':
-        return 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&q=80&w=800';
-      case 'ink-systems':
-        return 'https://images.unsplash.com/photo-1588702547919-26089e690ecc?auto=format&fit=crop&q=80&w=800';
-      case 'maintenance-kits':
-        return 'https://images.unsplash.com/photo-1563770660941-20978e870e26?auto=format&fit=crop&q=80&w=800';
-      default:
-        return 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800';
-    }
+  const handleImageError = (url: string) => {
+    setFailedUrls((prev) => {
+      if (prev.has(url)) return prev;
+      const next = new Set(prev);
+      next.add(url);
+      return next;
+    });
   };
 
-  const getCategoryIcon = (id: string) => {
+  const getCategoryIcon = (id: string, sizeClass = 'w-5 h-5') => {
     switch (id) {
       case 'printheads':
-        return <Printer className="w-5 h-5 text-amber-400" />;
+        return <Printer className={`${sizeClass} text-amber-400`} />;
       case 'mainboards':
-        return <Cpu className="w-5 h-5 text-amber-400" />;
+        return <Cpu className={`${sizeClass} text-amber-400`} />;
       case 'sensors':
-        return <Scan className="w-5 h-5 text-amber-400" />;
+        return <Scan className={`${sizeClass} text-amber-400`} />;
       case 'power-supplies':
-        return <Zap className="w-5 h-5 text-amber-400" />;
+        return <Zap className={`${sizeClass} text-amber-400`} />;
       case 'control-boards':
-        return <Cpu className="w-5 h-5 text-amber-400" />;
+        return <Cpu className={`${sizeClass} text-amber-400`} />;
       case 'motors':
-        return <Cog className="w-5 h-5 text-amber-400" />;
+        return <Cog className={`${sizeClass} text-amber-400`} />;
       case 'rollers':
-        return <Disc className="w-5 h-5 text-amber-400" />;
+        return <Disc className={`${sizeClass} text-amber-400`} />;
       case 'cables':
-        return <Cable className="w-5 h-5 text-amber-400" />;
+        return <Cable className={`${sizeClass} text-amber-400`} />;
       case 'display-panels':
-        return <Monitor className="w-5 h-5 text-amber-400" />;
+        return <Monitor className={`${sizeClass} text-amber-400`} />;
       case 'ink-systems':
-        return <Droplet className="w-5 h-5 text-amber-400" />;
+        return <Droplet className={`${sizeClass} text-amber-400`} />;
       case 'maintenance-kits':
-        return <Wrench className="w-5 h-5 text-amber-400" />;
+        return <Wrench className={`${sizeClass} text-amber-400`} />;
       default:
-        return <Box className="w-5 h-5 text-amber-400" />;
+        return <Box className={`${sizeClass} text-amber-400`} />;
     }
   };
 
@@ -97,19 +83,21 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ products = [], onSel
               return pCat === targetCat || pCat.includes(targetCat) || targetCat.includes(pCat);
             });
 
-            // Extract valid sample product image URLs from attached products
+            // Extract valid, non-failed sample product image URLs from attached products
             const sampleProductImages = catProducts
               .flatMap((p) => p.images || [])
-              .filter((url) => typeof url === 'string' && url.trim().length > 0);
+              .filter(
+                (url) =>
+                  typeof url === 'string' &&
+                  url.trim().length > 0 &&
+                  !failedUrls.has(url)
+              );
 
             // Deduplicate sample image URLs
             const uniqueSampleImages = Array.from(new Set(sampleProductImages));
 
-            // Determine main display image: attached product image if available, else fallback
-            const displayImage =
-              uniqueSampleImages.length > 0
-                ? uniqueSampleImages[0]
-                : getFallbackCategoryImage(cat.id);
+            // Only display actual attached product images — never demo stock photos
+            const displayImage = uniqueSampleImages.length > 0 ? uniqueSampleImages[0] : null;
 
             return (
               <div
@@ -117,17 +105,29 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ products = [], onSel
                 onClick={() => onSelectCategory(cat.id)}
                 className="group relative rounded-xl overflow-hidden bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500/80 transition-all cursor-pointer shadow-xs hover:shadow-xl flex flex-col justify-between"
               >
-                {/* Bright, Clear Top Image Container displaying attached product samples */}
-                <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-950">
-                  <img
-                    src={displayImage}
-                    alt={cat.name}
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = getFallbackCategoryImage(cat.id);
-                    }}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-95 group-hover:opacity-100"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
+                {/* Top Image Container displaying real attached product samples only */}
+                <div className="relative aspect-[16/10] overflow-hidden bg-slate-900">
+                  {isLoading && products.length === 0 ? (
+                    <div className="w-full h-full bg-slate-200 dark:bg-slate-800 animate-pulse flex items-center justify-center">
+                      {getCategoryIcon(cat.id, 'w-8 h-8 opacity-40')}
+                    </div>
+                  ) : displayImage ? (
+                    <img
+                      src={displayImage}
+                      alt={cat.name}
+                      onError={() => handleImageError(displayImage)}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-95 group-hover:opacity-100"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-950 flex flex-col items-center justify-center gap-2 text-slate-400">
+                      {getCategoryIcon(cat.id, 'w-9 h-9 opacity-70')}
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
+                        {catProducts.length > 0 ? 'No image attached' : 'No parts yet'}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent pointer-events-none"></div>
 
                   <div className="absolute top-2.5 left-2.5 p-2 rounded-lg bg-slate-950/80 border border-amber-500/30 backdrop-blur-xs shadow-xs">
                     {getCategoryIcon(cat.id)}
@@ -135,9 +135,11 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ products = [], onSel
 
                   {/* Attached Products Count Badge */}
                   <span className="absolute top-2.5 right-2.5 text-[10px] font-mono font-bold uppercase tracking-wider bg-amber-500 text-slate-950 px-2 py-0.5 rounded shadow-xs">
-                    {catProducts.length > 0
-                      ? `${catProducts.length} ${catProducts.length === 1 ? 'Part' : 'Parts'}`
-                      : `${cat.subcategories.length} Types`}
+                    {isLoading && products.length === 0
+                      ? '...'
+                      : catProducts.length > 0
+                        ? `${catProducts.length} ${catProducts.length === 1 ? 'Part' : 'Parts'}`
+                        : `${cat.subcategories.length} Types`}
                   </span>
 
                   {/* Attached Product Image Samples Strip */}
@@ -149,9 +151,10 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ products = [], onSel
                       <div className="flex items-center -space-x-1">
                         {uniqueSampleImages.slice(0, 3).map((imgUrl, idx) => (
                           <img
-                            key={idx}
+                            key={imgUrl}
                             src={imgUrl}
                             alt={`Sample ${idx + 1}`}
+                            onError={() => handleImageError(imgUrl)}
                             className="w-6 h-6 rounded-md object-cover border border-amber-400/60 shadow-xs bg-slate-900 shrink-0"
                           />
                         ))}
@@ -189,4 +192,3 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ products = [], onSel
     </section>
   );
 };
-

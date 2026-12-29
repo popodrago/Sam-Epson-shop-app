@@ -96,7 +96,7 @@ export const AdminProductModal: React.FC<AdminProductModalProps> = ({
     condition: 'Original',
     isFeatured: true,
     isNewArrival: true,
-    images: ['https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&q=80&w=800'],
+    images: [],
     availableSizes: [],
     availableColors: ['Standard'],
     specifications: {
@@ -137,7 +137,7 @@ export const AdminProductModal: React.FC<AdminProductModalProps> = ({
         condition: 'Original',
         isFeatured: true,
         isNewArrival: true,
-        images: ['https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&q=80&w=800'],
+        images: [],
         availableSizes: [],
         availableColors: ['Standard'],
         specifications: {
@@ -175,10 +175,7 @@ export const AdminProductModal: React.FC<AdminProductModalProps> = ({
       condition: formData.condition || 'Original',
       isFeatured: !!formData.isFeatured,
       isNewArrival: !!formData.isNewArrival,
-      images:
-        formData.images && formData.images.length > 0
-          ? formData.images
-          : ['https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&q=80&w=800'],
+      images: Array.isArray(formData.images) ? formData.images.filter(Boolean) : [],
       sizes: formData.availableSizes || [],
       colors: (formData.availableColors || []).map((c: string) => ({ name: c, hex: '#111827' })),
       availableSizes: formData.availableSizes || [],

@@ -17,7 +17,6 @@ import { AdminDashboard } from './components/admin/AdminDashboard';
 import { AdminProductModal } from './components/admin/AdminProductModal';
 import { useFavorites } from './hooks/useFavorites';
 import { useRecentlyViewed } from './hooks/useRecentlyViewed';
-import { INITIAL_PRODUCTS } from './data/mockCatalog';
 import { DEFAULT_SELLER_CONTACT } from './data/categories';
 import { Product, FilterState, CustomerRequest, SellerContactInfo } from './types';
 import {
@@ -25,7 +24,6 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
-  seedProductsIfEmpty,
   subscribeToProducts,
   subscribeToRequests,
   subscribeToContactInfo,
@@ -64,8 +62,9 @@ function MainAppContent() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  // State
-  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
+  // State — start empty until live Firestore data arrives (never flash demo images)
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoadingProducts, setIsLoadingProducts] = useState<boolean>(true);
   const [requests, setRequests] = useState<CustomerRequest[]>([]);
   const [contactInfo, setContactInfo] = useState<SellerContactInfo>(DEFAULT_SELLER_CONTACT);
   const [currentView, setCurrentView] = useState<string>('home');
@@ -101,30 +100,19 @@ function MainAppContent() {
 
   // Firebase Initialization & Realtime Listeners
   useEffect(() => {
-    // 1. Seed & initial products check
-    seedProductsIfEmpty()
-      .then((initialItems) => {
+    // 1. Subscribe directly to live products from Firestore (single source of truth)
+    const unsubscribeProducts = subscribeToProducts(
+      (realtimeProducts) => {
         const deletedIds = getDeletedProductIds();
-        if (initialItems && initialItems.length > 0) {
-          const validItems = initialItems.filter((p) => !deletedIds.has(p.id));
-          setProducts(validItems);
-        }
-      })
-      .catch((err) => {
-        console.warn('Initial product catalog loading fallback used:', err);
-        const deletedIds = getDeletedProductIds();
-        const validItems = INITIAL_PRODUCTS.filter((p) => !deletedIds.has(p.id));
-        setProducts(validItems);
-      });
-
-    // 2. Subscribe to products updates from Firestore
-    const unsubscribeProducts = subscribeToProducts((realtimeProducts) => {
-      const deletedIds = getDeletedProductIds();
-      if (realtimeProducts) {
         const validItems = realtimeProducts.filter((p) => !deletedIds.has(p.id));
         setProducts(validItems);
+        setIsLoadingProducts(false);
+      },
+      (error) => {
+        console.warn('Products listener failed:', error);
+        setIsLoadingProducts(false);
       }
-    });
+    );
 
     // 3. Subscribe to customer quote requests from Firestore
     const unsubscribeRequests = subscribeToRequests((realtimeRequests) => {
@@ -498,11 +486,16 @@ function MainAppContent() {
             />
 
             {/* Popular Categories */}
-            <CategoryGrid products={products} onSelectCategory={handleSelectCategoryFromNav} />
+            <CategoryGrid
+              products={products}
+              isLoading={isLoadingProducts}
+              onSelectCategory={handleSelectCategoryFromNav}
+            />
 
             {/* Featured Showcase */}
             <FeaturedSection
               products={products}
+              isLoading={isLoadingProducts}
               isFavorite={isFavorite}
               onToggleFavorite={toggleFavorite}
               onSelectProduct={handleSelectProduct}
@@ -522,6 +515,7 @@ function MainAppContent() {
           <main className="bg-slate-50 dark:bg-slate-950 min-h-[60vh] py-6 transition-colors duration-200">
             <ProductGrid
               products={filteredProducts}
+              isLoading={isLoadingProducts}
               filterState={filterState}
               onFilterChange={setFilterState}
               onResetFilters={handleResetFilters}

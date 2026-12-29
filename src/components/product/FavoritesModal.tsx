@@ -65,15 +65,27 @@ export const FavoritesModal: React.FC<FavoritesModalProps> = ({
                 key={p.id}
                 className="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-3 hover:border-blue-500/50 transition-all font-mono"
               >
-                <img
-                  src={p.images[0]}
-                  alt={p.name}
-                  className="w-14 h-14 object-cover rounded cursor-pointer border border-slate-800 shrink-0"
-                  onClick={() => {
-                    onClose();
-                    onSelectProduct(p);
-                  }}
-                />
+                {p.images?.[0] ? (
+                  <img
+                    src={p.images[0]}
+                    alt={p.name}
+                    className="w-14 h-14 object-cover rounded cursor-pointer border border-slate-800 shrink-0"
+                    onClick={() => {
+                      onClose();
+                      onSelectProduct(p);
+                    }}
+                  />
+                ) : (
+                  <div
+                    className="w-14 h-14 rounded border border-slate-700 bg-slate-900 text-slate-500 text-[9px] font-mono flex items-center justify-center shrink-0 cursor-pointer"
+                    onClick={() => {
+                      onClose();
+                      onSelectProduct(p);
+                    }}
+                  >
+                    N/A
+                  </div>
+                )}
 
                 <div className="flex-1 min-w-0 space-y-0.5">
                   <div className="flex items-center justify-between gap-2 text-[10px]">

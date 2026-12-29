@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Heart, Share2, Send, PhoneCall, MessageSquare, Mail, MapPin, CheckCircle2, ShieldCheck, Cpu, Wrench } from 'lucide-react';
 import { Product, SellerContactInfo } from '../../types';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -29,7 +29,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    setSelectedImageIndex(0);
+  }, [product?.id]);
+
   if (!isOpen || !product) return null;
+
+  const images = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
+  const activeImage = images[selectedImageIndex] || images[0] || '';
 
   const handleShare = () => {
     navigator.clipboard?.writeText(window.location.href);
@@ -54,11 +61,18 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           {/* Left Column: Image Gallery */}
           <div className="space-y-4">
             <div className="relative aspect-square bg-slate-950 rounded-xl overflow-hidden border border-slate-800 group">
-              <img
-                src={product.images[selectedImageIndex] || product.images[0]}
-                alt={product.name}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {activeImage ? (
+                <img
+                  src={activeImage}
+                  alt={product.name}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-500">
+                  <Cpu className="w-12 h-12 opacity-40" />
+                  <span className="text-xs font-mono uppercase tracking-wider">No image attached</span>
+                </div>
+              )}
               
               <div className="absolute top-3 left-3 bg-slate-900/90 text-blue-400 border border-slate-700 font-mono text-[10px] font-bold uppercase px-2.5 py-1 rounded backdrop-blur-xs">
                 {product.status}
@@ -72,9 +86,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             </div>
 
             {/* Thumbnails */}
-            {product.images.length > 1 && (
+            {images.length > 1 && (
               <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                {product.images.map((img, idx) => (
+                {images.map((img, idx) => (
                   <button
                     key={idx}
                     onClick={() => setSelectedImageIndex(idx)}

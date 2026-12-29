@@ -21,6 +21,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 }) => {
   const { t } = useLanguage();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [imageError, setImageError] = useState(false);
+
+  const images = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
+  const activeImage = images[currentImageIndex] || images[0] || '';
 
   const getStatusBadge = () => {
     switch (product.status) {
@@ -67,12 +71,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       
       {/* Top Image Container */}
       <div className="relative aspect-square bg-slate-100 dark:bg-slate-950 overflow-hidden cursor-pointer" onClick={() => onSelectProduct(product)}>
-        <img
-          src={product.images[currentImageIndex] || product.images[0]}
-          alt={product.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-100"
-          loading="lazy"
-        />
+        {activeImage && !imageError ? (
+          <img
+            src={activeImage}
+            alt={product.name}
+            onError={() => setImageError(true)}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-100"
+            loading="lazy"
+          />
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400 bg-slate-100 dark:bg-slate-900">
+            <Cpu className="w-10 h-10 opacity-40" />
+            <span className="text-[10px] font-mono uppercase tracking-wider opacity-70">No image</span>
+          </div>
+        )}
 
         {/* Status & Condition Badges */}
         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10">
@@ -102,13 +114,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </button>
 
         {/* Thumbnail Dots if multiple images */}
-        {product.images.length > 1 && (
+        {images.length > 1 && (
           <div className="absolute bottom-2 left-0 right-0 flex justify-center gap-1 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-            {product.images.map((_, idx) => (
+            {images.map((_, idx) => (
               <button
                 key={idx}
                 onClick={(e) => {
                   e.stopPropagation();
+                  setImageError(false);
                   setCurrentImageIndex(idx);
                 }}
                 className={`h-1.5 rounded-full transition-all ${
